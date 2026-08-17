@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estruturação da Área de Supply Chain — Painel do Projeto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2129;
+    --ink-soft:#4B5560;
+    --bg:#ECEBE6;
+    --surface:#FFFFFF;
+    --surface-2:#F5F4F0;
+    --line:#DAD8D1;
+    --accent:#D9631E;
+    --accent-ink:#7A3410;
+    --accent-2:#2C6E77;
+    --st-ainiciar:#8B95A1;
+    --st-andamento:#C98A1B;
+    --st-concluido:#2F8F5B;
+    --st-atrasado:#C23B3B;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  a{color:inherit;}
+
+  /* ---------- Layout shells ---------- */
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  section{padding:56px 0;}
+  .rule{height:1px; background:var(--line); border:0; margin:0;}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    background:
+      linear-gradient(180deg, rgba(27,33,41,0.0) 0%, rgba(27,33,41,0.0) 100%),
+      var(--ink);
+    color:#EFEDE7;
+    position:relative;
+    overflow:hidden;
+    border-bottom:4px solid var(--accent);
+  }
+  header.hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 26px);
+    pointer-events:none;
+  }
+  .hero-inner{position:relative; padding:52px 0 40px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow .dot{width:7px;height:7px;background:var(--accent);border-radius:50%; box-shadow:0 0 0 3px rgba(217,99,30,0.25);}
+  h1.title{
+    font-size:clamp(34px, 5vw, 58px);
+    line-height:1.03;
+    margin:0 0 14px;
+    color:#FBF9F5;
+    max-width:820px;
+  }
+  .subtitle{
+    font-size:17px;
+    color:#C8CDD3;
+    margin:0 0 30px;
+    max-width:640px;
+    font-weight:400;
+  }
+  .subtitle b{color:#EFEDE7; font-weight:600;}
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:0;
+    border-top:1px solid rgba(255,255,255,0.14);
+    margin-top:8px;
+  }
+  .meta-item{
+    flex:1 1 200px;
+    padding:16px 22px 0 0;
+    border-right:1px solid rgba(255,255,255,0.1);
+    min-width:200px;
+  }
+  .meta-item:last-child{border-right:none;}
+  .meta-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:#8D95A0; margin-bottom:6px;
+  }
+  .meta-value{font-size:14.5px; color:#EFEDE7; line-height:1.4;}
+
+  /* ---------- KPI strip ---------- */
+  .kpi-strip{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    margin-top:-46px;
+    position:relative;
+    z-index:2;
+  }
+  .kpi{
+    background:var(--surface);
+    padding:24px 22px;
+  }
+  .kpi-num{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:40px;
+    line-height:1;
+    color:var(--ink);
+  }
+  .kpi-num span.unit{font-size:20px; color:var(--ink-soft); margin-left:2px;}
+  .kpi-label{
+    font-size:12.5px; color:var(--ink-soft); margin-top:8px;
+    text-transform:uppercase; letter-spacing:0.06em; font-weight:600;
+  }
+  .kpi.accent .kpi-num{color:var(--accent-ink);}
+
+  /* ---------- Section headings ---------- */
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:20px; margin-bottom:26px; flex-wrap:wrap;}
+  .sec-eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--accent-2); margin:0 0 6px;
+  }
+  .sec-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:30px; margin:0; color:var(--ink);}
+  .sec-note{font-size:13.5px; color:var(--ink-soft); max-width:420px; text-align:right;}
+
+  /* ---------- Cronograma (Gantt) ---------- */
+  .gantt{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 26px 20px;
+  }
+  .gantt-axis{
+    display:grid;
+    grid-template-columns:220px repeat(7,1fr);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:6px;
+  }
+  .gantt-axis div{text-align:left; letter-spacing:0.04em;}
+  .gantt-row{
+    display:grid;
+    grid-template-columns:220px repeat(7,1fr);
+    align-items:center;
+    padding:9px 0;
+    position:relative;
+  }
+  .gantt-row + .gantt-row{border-top:1px dashed #E6E4DD;}
+  .gantt-phase-label{font-size:13.5px; font-weight:600; color:var(--ink); padding-right:14px;}
+  .gantt-track{
+    grid-column:2 / 9;
+    position:relative;
+    height:22px;
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+  }
+  .gantt-bar{
+    height:22px;
+    border-radius:5px;
+    background:linear-gradient(90deg, var(--accent-2), #3E8891);
+    display:flex; align-items:center;
+    padding:0 10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:#F3F8F8;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .gantt-wrap-outer{position:relative;}
+  .today-line{
+    position:absolute;
+    top:26px; bottom:14px;
+    width:2px;
+    background:var(--accent);
+  }
+  .today-flag{
+    position:absolute;
+    top:2px;
+    transform:translateX(-50%);
+    background:var(--accent);
+    color:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.06em;
+    padding:3px 7px;
+    border-radius:4px;
+    white-space:nowrap;
+  }
+  .today-flag::after{
+    content:"";
+    position:absolute; left:50%; bottom:-4px; transform:translateX(-50%);
+    border-left:4px solid transparent; border-right:4px solid transparent;
+    border-top:4px solid var(--accent);
+  }
+
+  /* ---------- Panorama por tema ---------- */
+  .tema-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  .tema-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    position:relative;
+  }
+  .tema-name{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:19px;
+    margin:0 0 12px; color:var(--ink);
+  }
+  .tema-bar-bg{
+    height:8px; border-radius:5px; background:var(--surface-2); overflow:hidden; margin-bottom:10px;
+    border:1px solid var(--line);
+  }
+  .tema-bar-fill{height:100%; background:var(--accent-2); border-radius:5px;}
+  .tema-stats{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); margin-bottom:14px;}
+  .tema-stats b{color:var(--ink); font-family:'IBM Plex Mono',monospace; font-weight:600;}
+  .tema-people{font-size:12px; color:var(--ink-soft); line-height:1.7;}
+  .tema-people b{color:var(--ink); font-weight:600;}
+
+  /* ---------- Termo (justificativa/objetivo) ---------- */
+  .termo-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  .termo-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; border-left:3px solid var(--accent-2);
+  }
+  .termo-card h3{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--accent-2); margin:0 0 10px;
+  }
+  .termo-card p{font-size:14.5px; line-height:1.65; color:var(--ink); margin:0;}
+
+  /* ---------- Tabs ---------- */
+  .tabbar{
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;
+  }
+  .tab-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px; letter-spacing:0.05em;
+    padding:9px 16px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab-btn:hover{border-color:var(--accent-2); color:var(--accent-2);}
+  .tab-btn.active{
+    background:var(--ink); color:#F4F1EA; border-color:var(--ink);
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .area-head{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:18px;
+  }
+  .area-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:24px; margin:0 0 8px;}
+  .area-desc{font-size:14px; color:var(--ink-soft); line-height:1.6; margin:0;}
+
+  .stat-row{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; margin-bottom:20px;
+  }
+  .stat-cell{background:var(--surface); padding:16px 14px; text-align:center;}
+  .stat-cell .n{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:26px;}
+  .stat-cell .l{font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin-top:4px;}
+  .stat-cell.c-ainiciar .n{color:var(--st-ainiciar);}
+  .stat-cell.c-andamento .n{color:var(--st-andamento);}
+  .stat-cell.c-concluido .n{color:var(--st-concluido);}
+  .stat-cell.c-atrasado .n{color:var(--st-atrasado);}
+  .stat-cell.c-pct .n{color:var(--accent-ink);}
+
+  /* items table */
+  .items-table-wrap{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden;
+  }
+  table.items{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.items thead th{
+    text-align:left; padding:11px 14px;
+    background:var(--surface-2);
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--ink-soft); border-bottom:1px solid var(--line);
+  }
+  table.items tbody td{
+    padding:11px 14px; border-bottom:1px solid #EFEDE7; vertical-align:top; color:var(--ink);
+  }
+  table.items tbody tr:last-child td{border-bottom:none;}
+  table.items tbody tr:hover{background:#FAF9F6;}
+  td.marco-cell{font-weight:600; font-size:12.5px; color:var(--accent-ink); white-space:nowrap;}
+  td.desc-cell{color:var(--ink-soft); max-width:340px;}
+  .badge{
+    display:inline-block; padding:3px 10px; border-radius:999px;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; white-space:nowrap;
+  }
+  .badge.st-a-iniciar{background:#EEF0F2; color:var(--st-ainiciar);}
+  .badge.st-em-andamento{background:#FBF0DA; color:var(--st-andamento);}
+  .badge.st-concluido{background:#E4F3EA; color:var(--st-concluido);}
+  .badge.st-atrasado{background:#FBE6E6; color:var(--st-atrasado);}
+
+  /* ---------- Observações ---------- */
+  .obs-box{
+    background:#F8F2EC; border:1px solid #E9DAC8; border-left:3px solid var(--accent);
+    border-radius:var(--radius); padding:20px 24px;
+  }
+  .obs-box h3{margin:0 0 10px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-ink);}
+  .obs-box ul{margin:0; padding-left:18px;}
+  .obs-box li{font-size:13.5px; line-height:1.7; color:var(--ink); margin-bottom:6px;}
+
+  footer{
+    padding:30px 0 50px; color:var(--ink-soft); font-size:12.5px; text-align:center;
+  }
+  footer .mono{color:#8D95A0;}
+
+  @media (max-width:860px){
+    .kpi-strip{grid-template-columns:repeat(2,1fr);}
+    .tema-grid{grid-template-columns:1fr;}
+    .termo-grid{grid-template-columns:1fr;}
+    .stat-row{grid-template-columns:repeat(2,1fr);}
+    .gantt-axis, .gantt-row{grid-template-columns:140px repeat(7,1fr);}
+    .meta-row{flex-direction:column;}
+    .meta-item{border-right:none; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:14px; margin-bottom:6px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="eyebrow"><span class="dot"></span>TERMO DE ABERTURA · PAINEL DO PROJETO</div>
+    <h1 class="title display" id="proj-title">Estruturação da Área de Supply Chain</h1>
+    <p class="subtitle">Consolidação das frentes de <b>Compras</b>, <b>Facilities</b>, <b>Patrimônio</b>, <b>Almoxarifado (ADM)</b>, <b>Contratos</b> e <b>Frotas</b> em uma estrutura única de Supply Chain — pessoas, gestão, processos, sistemas e resultados.</p>
+    <div class="meta-row">
+      <div class="meta-item">
+        <div class="meta-label">Patrocinador</div>
+        <div class="meta-value" id="m-patrocinador">—</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Contratante</div>
+        <div class="meta-value" id="m-contratante">—</div>
+      </div>
+      <div class="meta-item" style="flex:2 1 320px;">
+        <div class="meta-label">Equipe principal</div>
+        <div class="meta-value" id="m-equipe">—</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Atualizado em</div>
+        <div class="meta-value">17/08/2026</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpi-strip">
+    <div class="kpi accent">
+      <div class="kpi-num mono" id="kpi-total">—</div>
+      <div class="kpi-label">Itens no escopo</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num mono" id="kpi-pct">—<span class="unit">%</span></div>
+      <div class="kpi-label">Avanço geral</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num mono">6</div>
+      <div class="kpi-label">Frentes / temas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num display" style="font-size:24px; padding-top:4px;">Planejamento</div>
+      <div class="kpi-label">Fase atual do cronograma</div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="cronograma">
+    <div class="sec-head">
+      <div>
+        <p class="sec-eyebrow">14. Cronograma Macro</p>
+        <h2 class="sec-title">Da estruturação ao encerramento</h2>
+      </div>
+      <p class="sec-note">Fases sobrepostas conforme planejamento macro do Termo de Abertura — julho/2026 a janeiro/2027.</p>
+    </div>
+    <div class="gantt gantt-wrap-outer">
+      <div class="gantt-axis">
+        <div></div>
+        <div>Jul</div><div>Ago</div><div>Set</div><div>Out</div><div>Nov</div><div>Dez</div><div>Jan</div>
+      </div>
+      <div id="gantt-rows"></div>
+      <div class="today-line" id="today-line"></div>
+      <div class="today-flag" id="today-flag">HOJE · 17/08</div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="panorama">
+    <div class="sec-head">
+      <div>
+        <p class="sec-eyebrow">1–3. Panorama por Tema</p>
+        <h2 class="sec-title">Onde cada frente está</h2>
+      </div>
+    </div>
+    <div class="tema-grid" id="tema-grid"></div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="termo">
+    <div class="sec-head">
+      <div>
+        <p class="sec-eyebrow">4–5. Justificativa e Objetivo Geral</p>
+        <h2 class="sec-title">Por que este projeto existe</h2>
+      </div>
+    </div>
+    <div class="termo-grid">
+      <div class="termo-card">
+        <h3>Justificativa</h3>
+        <p id="justificativa">—</p>
+      </div>
+      <div class="termo-card">
+        <h3>Objetivo geral</h3>
+        <p id="objetivo">—</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="areas">
+    <div class="sec-head">
+      <div>
+        <p class="sec-eyebrow">6. Detalhamento por Frente</p>
+        <h2 class="sec-title">Marcos e itens de trabalho</h2>
+      </div>
+    </div>
+    <div class="tabbar" id="tabbar"></div>
+    <div id="tabpanels"></div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="pendencias">
+    <div class="sec-head">
+      <div>
+        <p class="sec-eyebrow">Observações</p>
+        <h2 class="sec-title">Pendências da planilha de origem</h2>
+      </div>
+    </div>
+    <div class="obs-box">
+      <h3>Mantidas como estão na fonte, apenas sinalizadas</h3>
+      <ul>
+        <li><b>FACILITIES:</b> o resumo da aba declara "Total de itens = 10", mas a lista de marcos/itens da aba tem 9 linhas — inconsistência já existente na planilha, não corrigida aqui.</li>
+        <li><b>PATRIMONIO:</b> o resumo declara "Total de itens = 60", mas a soma de A Iniciar + Em Andamento + Concluído + Atrasado bate com 59 linhas de detalhe — mesma situação, mantida conforme a fonte.</li>
+        <li><b>ADM e FROTAS:</b> as abas continham uma linha de item contaminada com dados de identificação do projeto ("Contratante / Sylvia Domingos", idênticos aos da aba Resumo) — removida da listagem de itens exibida aqui por ser claramente um erro de copiar/colar, não uma tarefa real. Os totais de "Progresso da Área" de cada aba foram mantidos como estão na fonte.</li>
+        <li><b>Go live</b> por tema ainda não está preenchido no Panorama da aba Resumo para nenhuma das 6 frentes.</li>
+        <li>Prazos, entregas e responsáveis por item só estão detalhados nas abas <b>PATRIMONIO</b> e <b>CONTRATOS</b>; nas demais frentes (SUPPLY, FACILITIES, ADM, FROTAS) a estruturação ainda está no nível de marco/item, sem esses campos preenchidos.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Fonte: Google Drive · <span class="mono">Estruturacao_Supply_Chain.xlsx</span> · abas Resumo do Projeto, SUPPLY, FACILITIES, PATRIMONIO, ADM, CONTRATOS, FROTAS.<br>
+    Painel gerado para <span class="mono">luizfernando-asaph/MODELAGEM-SUPPLY-CHAIN</span> — repositório sem push automático nesta sessão; arquivo entregue para upload manual.</p>
+  </div>
+</footer>
+
+<script>
+const DATA = {"resumo": {"titulo": "TERMO DE ABERTURA — ESTRUTURAÇÃO DA ÁREA DE SUPPLY CHAIN", "subtitulo": "Pessoas, Gestão, Processos, Sistemas, Resultados", "projeto": "Estruturação da Área de Supply Chain", "patrocinador": "Diretoria Executiva", "contratante": "Sylvia Domingos", "equipe_principal": "Jardene Ferreira Cruz; Lucas Albuquerque Queiroz; Gestores de Compras; Facilities; Almoxarifado; Contratos; Contabilidade; Tecnologia da Informação (TI); PMO", "justificativa": "Consolidar as atividades administrativas da cadeia de suprimentos em uma estrutura única de Supply Chain, elevando a maturidade dos processos por meio da integração de Compras, Almoxarifado, Facilities, Patrimônio, Gestão de Contratos, Gestão de Viagens e Frotas.", "objetivo_geral": "Estruturar a área corporativa de Supply Chain, implementando um modelo integrado de gestão que promova eficiência operacional, redução de custos, padronização dos processos, melhoria da governança e suporte à estratégia de crescimento da organização.", "cronograma": [{"fase": "Planejamento", "periodo": "Julho–Agosto"}, {"fase": "Estruturação dos Processos", "periodo": "Agosto–Setembro"}, {"fase": "Implantações Sistêmicas", "periodo": "Setembro–Outubro"}, {"fase": "Inventário e Patrimônio", "periodo": "Outubro–Dezembro"}, {"fase": "Consolidação da Governança", "periodo": "Novembro–Dezembro"}, {"fase": "Encerramento e Avaliação", "periodo": "Janeiro"}], "panorama": [{"tema": "SUPRIMENTOS (COMPRAS)", "total_itens": 11, "pct_concluido": 0, "go_live": null, "lideranca": "Brigida Mariane", "resp_projeto": "Patrícia", "resp_produto": "Sylvia Domingos"}, {"tema": "FACILITIES", "total_itens": 10, "pct_concluido": 0, "go_live": null, "lideranca": "Vitor da Cunha Silveira", "resp_projeto": "Jardene", "resp_produto": "Sylvia Domingos"}, {"tema": "PATRIMONIO", "total_itens": 60, "pct_concluido": 0.3666666667, "go_live": null, "lideranca": "Vitor da Cunha Silveira", "resp_projeto": "Jardene", "resp_produto": "Sylvia Domingos"}, {"tema": "ADM", "total_itens": 10, "pct_concluido": 0, "go_live": null, "lideranca": "Vitor da Cunha Silveira", "resp_projeto": null, "resp_produto": "Sylvia Domingos"}, {"tema": "CONTRATOS", "total_itens": 20, "pct_concluido": 0.2, "go_live": null, "lideranca": "Vitor da Cunha Silveira", "resp_projeto": "Patrícia", "resp_produto": "Sylvia Domingos"}, {"tema": "FROTAS", "total_itens": 10, "pct_concluido": 0, "go_live": null, "lideranca": "Neto Domingues", "resp_projeto": "Lucas", "resp_produto": "Sylvia Domingos"}], "total_geral_itens": 121, "total_geral_pct": 0.2148760331}, "areas": {"SUPPLY": {"title": "SUPPLY CHAIN — Compras (Supply)", "desc": "Estruturar o processo de Compras, ampliando a base de fornecedores e implantando um Portal integrado ao ERP Sankhya, com governança e automação das aprovações.", "items": [{"marco": "PESSOAS", "item": "Gestores de Compras", "descricao": "Definir organograma da área (considerar volume e implantações)", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PESSOAS", "item": "Gestores de Compras", "descricao": "Estruturar matriz estratégica de compras (classificação de categorias e criticidade).", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "GESTÃO", "item": "Governança da cadeia de suprimentos", "descricao": "Validar relatorios de gestão de suprimentos", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "GESTÃO", "item": "Governança da cadeia de suprimentos", "descricao": "Alinhar indicadores chaves com relatorios de gestão", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Abertura pedido de vendas", "descricao": "Revisar e redesenhar os processos atuais e eliminar retrabalho e gargalos.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Automação das aprovações", "descricao": "Automatizar o fluxo de aprovações de compras, reduzindo tempo de ciclo e dependência manual.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Portal de Compras", "descricao": "Implantar Portal de Compras integrado ao ERP Sankhya, unificando solicitações, cotações e aprovações.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Integração ERP Sankhya", "descricao": "Garantir a disponibilidade e integração do ERP Sankhya como sistema de apoio à frente de Compras.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Aumento do saving em compras", "descricao": "Benefício financeiro esperado com a nova estrutura de Compras.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Redução do lead time", "descricao": "Redução do tempo de ciclo de compras como benefício operacional da reestruturação.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Critério de sucesso", "descricao": "O projeto considera sucesso nesta frente quando o Portal de Compras estiver implantado.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}], "progress": {"Total de itens": 11, "A Iniciar": 11, "Em Andamento": 0, "Concluído": 0, "Atrasado": 0, "% Concluído": 0}}, "FACILITIES": {"title": "FACILITIES", "desc": "Estruturar a gestão nacional de Facilities — infraestrutura, manutenção, segurança, limpeza e gestão de ativos — incluindo célula especializada para processamento fiscal.", "items": [{"marco": "PESSOAS", "item": "Célula especializada de processamento fiscal", "descricao": "Definir organograma da área (considerar volume e implantações)", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PESSOAS", "item": "Célula especializada de processamento fiscal", "descricao": "Criar célula especializada para processamento fiscal, com dedicação de pessoas a essa nova função.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "GESTÃO", "item": "Gestão de ativos", "descricao": "Estruturar a gestão de ativos físicos sob responsabilidade de Facilities.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Manutenção", "descricao": "Estruturar processos de manutenção predial e de infraestrutura.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Segurança e Limpeza", "descricao": "Estruturar processos de segurança patrimonial e de limpeza das unidades.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Infraestrutura", "descricao": "Estruturar processos de gestão de infraestrutura predial.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Gestão patrimonial (integração)", "descricao": "Integrar o controle patrimonial de Facilities ao módulo Patrimônio do Sankhya, em conjunto com a frente de Patrimônio.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Maior integração entre áreas", "descricao": "Maior integração entre Facilities e as demais frentes de Supply Chain.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Entrega — Estruturação de Facilities", "descricao": "Conclusão da estruturação da gestão nacional de Facilities.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}], "progress": {"Total de itens": 10, "A Iniciar": 9, "Em Andamento": 0, "Concluído": 0, "Atrasado": 0, "% Concluído": 0}}, "PATRIMONIO": {"title": "PATRIMONIO", "desc": "Implantar a gestão patrimonial corporativa, com inventário, tombamento e estruturação de controles via módulo Patrimônio do Sankhya.", "items": [{"marco": "Projetos", "item": "Gestão do Projeto", "descricao": "Realizar reunião de Kick-Off", "entrega": "Governança e Planejamento", "prazo": "16/06/2026", "responsavel": "Jardene Ferreira Cruz", "status": "Concluído", "obs": null}, {"marco": "Projetos", "item": "Gestão do Projeto", "descricao": "Elaborar TAP (Termo de Abertura do projeto)", "entrega": "Governança e Planejamento", "prazo": "12/06/2026", "responsavel": "Jardene Ferreira Cruz", "status": "Concluído", "obs": null}, {"marco": "Projetos", "item": "Gestão do Projeto", "descricao": "Elaborar Cronograma de acomp. de projeto", "entrega": "Governança e Planejamento", "prazo": "30/06/2026", "responsavel": "Jardene Ferreira Cruz", "status": "Concluído", "obs": null}, {"marco": "Tecnologia", "item": "Implantação do Módulo Patrimonial", "descricao": "Parametrização do módulo patrimonial no ERP", "entrega": "ERP Sankhya Parametrizado", "prazo": "23/07/2026", "responsavel": "felipet@sankhya.com.br", "status": "Concluído", "obs": null}, {"marco": "Tecnologia", "item": "Implantação do Módulo Patrimonial", "descricao": "Realizar  integração com financeiro, contabilidade, compras, contratos, frotas e facilities", "entrega": "ERP Sankhya Parametrizado", "prazo": "31/07/2026", "responsavel": "felipet@sankhya.com.br", "status": "Em Andamento", "obs": null}, {"marco": "Tecnologia", "item": "Implantação do Módulo Patrimonial", "descricao": "Workflow digital de movimentações e aprovações", "entrega": "ERP Sankhya Parametrizado", "prazo": null, "responsavel": "felipet@sankhya.com.br", "status": "A Iniciar", "obs": null}, {"marco": "Pessoal", "item": "Pessoal", "descricao": "Definição de estrutura da Equipe", "entrega": "Pessoal", "prazo": "10/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Pessoal", "item": "Pessoal", "descricao": "Recrutamento de seleção do Analista Patrimonial", "entrega": "Pessoal", "prazo": "06/07/2026", "responsavel": "Radra Cristina de Lucena Leadebal", "status": "Concluído", "obs": null}, {"marco": "Pessoal", "item": "Pessoal", "descricao": "Entrevistas Analista Patrimonial", "entrega": "Pessoal", "prazo": "06/07/2026", "responsavel": "Radra Cristina de Lucena Leadebal", "status": "Concluído", "obs": null}, {"marco": "Pessoal", "item": "Pessoal", "descricao": "Admissão Analista Patrimonial", "entrega": "Pessoal", "prazo": "13/07/2026", "responsavel": "Radra Cristina de Lucena Leadebal", "status": "Concluído", "obs": null}, {"marco": "Pessoal", "item": "Pessoal", "descricao": "Promoção de Aprendiz para Auxiliar de Patrimônio", "entrega": "Pessoal", "prazo": "03/08/2026", "responsavel": "Radra Cristina de Lucena Leadebal", "status": "A Iniciar", "obs": null}, {"marco": "AS IS", "item": "AS IS", "descricao": "Levantar situação dos ativos no Sankhya", "entrega": "AS IS", "prazo": "16/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "AS IS", "item": "AS IS", "descricao": "Avaliar qualidade da base atual", "entrega": "AS IS", "prazo": "19/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "AS IS", "item": "AS IS", "descricao": "Definir estratégia para saneamento da base", "entrega": "AS IS", "prazo": "30/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Definir categorias e grupos patrimoniais", "entrega": "Padronização e Parametrização", "prazo": "16/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Cadastrar categorias e grupos patrimoniais", "entrega": "Padronização e Parametrização", "prazo": "16/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Definir nomenclatura padrão dos ativos", "entrega": "Padronização e Parametrização", "prazo": "24/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Definir nomenclatura dos ambientes", "entrega": "Padronização e Parametrização", "prazo": "24/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Em Andamento", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Cadastrar ambientes no Sankhya", "entrega": "Padronização e Parametrização", "prazo": "24/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Em Andamento", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Padronizar campos obrigatórios", "entrega": "Padronização e Parametrização", "prazo": "24/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Em Andamento", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Configuração contábil e fiscal", "entrega": "Padronização e Parametrização", "prazo": "30/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Definir padrão de numeração patrimonial", "entrega": "Padronização e Parametrização", "prazo": "30/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Tombamento e Etiquetagem", "descricao": "Definir modelo de etiqueta", "entrega": "Bens Tombados", "prazo": "16/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Analisar impressão própria ou terceirizada", "entrega": "Padronização e Parametrização", "prazo": "08/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Tombamento e Etiquetagem", "descricao": "Criar requisição de impressora de etiquetas", "entrega": "Bens Tombados", "prazo": "08/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Tombamento e Etiquetagem", "descricao": "Criar requisição de adesivo de etiquetas", "entrega": "Bens Tombados", "prazo": "08/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Tombamento e Etiquetagem", "descricao": "Receber impressora de etiquetas", "entrega": "Bens Tombados", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Tombamento e Etiquetagem", "descricao": "Imprimir etiquetas", "entrega": "Bens Tombados", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Registrar localização, responsável, centro de custo e vida útil", "entrega": "Padronização e Parametrização", "prazo": "30/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Cadastrar bens existentes no Sankhya", "entrega": "Padronização e Parametrização", "prazo": "30/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Padronização e Parametrização", "item": "Padronização e Parametrização", "descricao": "Analisar TCO (Custo Total de Propriedade)", "entrega": "Padronização e Parametrização", "prazo": "30/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Piloto", "item": "Inventário Piloto", "descricao": "Escolher área piloto sugestão (Administrativo)", "entrega": "Inventário Piloto", "prazo": "22/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Inventário Piloto", "item": "Inventário Piloto", "descricao": "Executar inventário físico piloto", "entrega": "Inventário Piloto", "prazo": "31/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Piloto", "item": "Tombamento e Etiquetagem", "descricao": "Realizar etiquetagem dos bens com código de barras, QR Code ou RFID", "entrega": "Bens Tombados", "prazo": "31/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Piloto", "item": "Inventário Piloto", "descricao": "Validar parametrizações do Sankhya no projeto piloto", "entrega": "Inventário Piloto", "prazo": "21/08/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Piloto", "item": "Inventário Piloto", "descricao": "Validar relatórios e consultas", "entrega": "Inventário Piloto", "prazo": "21/08/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Piloto", "item": "Inventário Piloto", "descricao": "Mapear necessidade de renovação de ativos", "entrega": "Inventário Piloto", "prazo": "21/08/2026", "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Corporativo", "item": "Inventário Corporativo", "descricao": "Elaborar cronograma de inventário CE", "entrega": "Inventário Corporativo", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Corporativo", "item": "Inventário Corporativo", "descricao": "Executar inventário por unidade/setor", "entrega": "Inventário Corporativo", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Corporativo", "item": "Tombamento e Etiquetagem", "descricao": "Realizar tombamento dos ativos", "entrega": "Bens Tombados", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Corporativo", "item": "Inventário Corporativo", "descricao": "Tratar divergências encontradas", "entrega": "Inventário Corporativo", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Inventário Corporativo", "item": "Inventário Corporativo", "descricao": "Inventário Sena", "entrega": "Inventário Corporativo", "prazo": "29/07/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar requisição de criação da política patrimonial", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar política patrimonial", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Aprovar política patrimonial", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar requisição de criação de fluxos da área", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Vitor da Cunha Silveira", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar fluxo de aquisição", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar fluxo de transferência", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar fluxo de baixa", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar fluxo de desmobilização e descarte", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar fluxo de inventário periódico", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar termo de responsabilidade do ambiente", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar termo de transferência", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar procedimento de baixa patrimonial", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Criar manual operacional", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Processos", "item": "Processos Patrimoniais", "descricao": "Publicar política patrimonial", "entrega": "Processos Padronizados", "prazo": null, "responsavel": "Patricia de Freitas Marques", "status": "A Iniciar", "obs": null}, {"marco": "Indicadores", "item": "Indicadores", "descricao": "Definir KPIs patrimoniais", "entrega": "Indicadores", "prazo": "22/06/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Concluído", "obs": null}, {"marco": "Indicadores", "item": "Indicadores", "descricao": "Criar dashboard patrimonial", "entrega": "Indicadores", "prazo": "28/10/2026", "responsavel": "Vitor da Cunha Silveira", "status": "Em Andamento", "obs": null}, {"marco": "Encerramento", "item": "Encerramento", "descricao": "Termo de Encerramento do Projeto", "entrega": "Encerramento", "prazo": null, "responsavel": "Jardene Ferreira Cruz", "status": "A Iniciar", "obs": null}], "progress": {"Total de itens": 60, "A Iniciar": 32, "Em Andamento": 5, "Concluído": 22, "Atrasado": 0, "% Concluído": 0.3666666667}}, "ADM": {"title": "ADM", "desc": "Centralizar a gestão dos almoxarifados, padronizar controles e concluir a migração para o Sankhya, com abrangência nacional.", "items": [{"marco": "PESSOAS", "item": "Gestores de Compras", "descricao": "Definir organograma da área (considerar volume e implantações)", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PESSOAS", "item": "Participação ativa dos gestores", "descricao": "Premissa do projeto: participação ativa dos gestores responsáveis pelos almoxarifados.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "GESTÃO", "item": "Gestão nacional", "descricao": "Estabelecer modelo de gestão nacional único para todos os almoxarifados da organização.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Padronização dos controles", "descricao": "Padronizar os controles de entrada, saída e armazenagem em todos os almoxarifados.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Inventários", "descricao": "Realizar inventários periódicos como parte da padronização de controles do Almoxarifado.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Migração para o Sankhya", "descricao": "Concluir a migração de todos os almoxarifados para o ERP Sankhya.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Apoio de TI", "descricao": "Suporte da área de Tecnologia da Informação para viabilizar a migração sistêmica.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Padronização nacional", "descricao": "Padronização nacional dos processos de almoxarifado como benefício operacional.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Aumento da produtividade", "descricao": "Ganho de produtividade decorrente da centralização e padronização dos almoxarifados.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Critério de sucesso", "descricao": "O projeto considera sucesso nesta frente quando todos os almoxarifados estiverem operando no Sankhya.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}], "progress": {"Total de itens": 10, "A Iniciar": 10, "Em Andamento": 0, "Concluído": 0, "Atrasado": 0, "% Concluído": 0}}, "CONTRATOS": {"title": "SUPPLY CHAIN — Contratos", "desc": "Estruturar a gestão corporativa de contratos", "items": [{"marco": "Diagnóstico e Mapeamento Finalizados", "item": "Fase 1 - Diagnóstico", "descricao": "Mapear o cenário atual de gestão dos contratos.", "entrega": "Relatório de Diagnóstico AS-IS e Fluxograma do Ciclo de Vida aprovados", "prazo": "01/08/2026", "responsavel": "Processos/ Contratos", "status": "Em Andamento", "obs": null}, {"marco": "Diagnóstico e Mapeamento Finalizados", "item": "Fase 1 - Diagnóstico", "descricao": "Identificar todos os tipos e categorias de contratos existentes.", "entrega": "Relatório de Diagnóstico AS-IS e Fluxograma do Ciclo de Vida aprovados", "prazo": "01/08/2026", "responsavel": "Contratos", "status": "Em Andamento", "obs": null}, {"marco": "Diagnóstico e Mapeamento Finalizados", "item": "Fase 1 - Diagnóstico", "descricao": "Mapear o ciclo de vida dos contratos.", "entrega": "Relatório de Diagnóstico AS-IS e Fluxograma do Ciclo de Vida aprovados", "prazo": "01/06/2026", "responsavel": "Processos", "status": "Em Andamento", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Definir o processo padrão de entrada e solicitação de contratos.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/06/2026", "responsavel": "Processos", "status": "Concluído", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Estruturar critérios para direcionamento dos contratos às áreas responsáveis.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/08/2026", "responsavel": "Processos", "status": "Em Andamento", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Estruturar e automatizar o fluxo de revisão, aprovação e transição de status dos contratos no ERP Sankhya (FLOW)", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/08/2026", "responsavel": "Processos", "status": "Em Andamento", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Definir matriz de responsabilidades – RACI.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/08/2026", "responsavel": "Processos", "status": "Em Andamento", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Criar categorias e níveis de complexidade dos contratos.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/08/2026", "responsavel": "Processos", "status": "A Iniciar", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Padronizar documentos, modelos e templates.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/08/2026", "responsavel": "Processos", "status": "A Iniciar", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Estruturar fluxo de elaboração, análise, negociação e aprovação.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/08/2026", "responsavel": "Processos", "status": "A Iniciar", "obs": null}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Definir alçadas de aprovação.", "entrega": "Minutário Padrão, Matriz RACI e Tabela de Alçadas assinadas pelas diretorias", "prazo": "01/01/2026", "responsavel": "Controladoria", "status": "Concluído", "obs": null}, {"marco": "Flow de Contratos Automatizado no Sankhya", "item": "Fase 3 - Implantação", "descricao": "Implantar controle de vigências, reajustes, renovações e encerramentos.", "entrega": "Workflow parametrizado, testado e homologado no ERP Sankhya", "prazo": "01/01/2026", "responsavel": "Áreas envolvidas", "status": "A Iniciar", "obs": "Sankhya"}, {"marco": "Flow de Contratos Automatizado no Sankhya", "item": "Fase 3 - Implantação", "descricao": "Criar mecanismo de controle das obrigações contratuais.", "entrega": "Workflow parametrizado, testado e homologado no ERP Sankhya", "prazo": "01/01/2026", "responsavel": "Contratos", "status": "Concluído", "obs": "Sankhya"}, {"marco": "Modelo de Processos e Alçadas Homologados", "item": "Fase 2 - Desenho", "descricao": "Definir indicadores de desempenho e riscos.", "entrega": "Workflow parametrizado, testado e homologado no ERP Sankhya", "prazo": "01/12/2026", "responsavel": "Contratos", "status": "A Iniciar", "obs": null}, {"marco": "Flow de Contratos Automatizado no Sankhya", "item": "Fase 3 - Implantação", "descricao": "Avaliar e selecionar ferramenta para gestão dos contratos.", "entrega": "Workflow parametrizado, testado e homologado no ERP Sankhya", "prazo": "01/01/2026", "responsavel": "Áreas envolvidas", "status": "Concluído", "obs": "Sankhya"}, {"marco": "Flow de Contratos Automatizado no Sankhya", "item": "Fase 3 - Implantação", "descricao": "Estruturar base única de contratos.", "entrega": "Todos os contratos vigentes migrados e indexados no repositório central", "prazo": "01/01/2026", "responsavel": "Contratos", "status": "Em Andamento", "obs": "Sankhya"}, {"marco": "Equipes Capacitadas e Procedimentos (POPs) Publicados", "item": "Fase 4 - Operação Assistida", "descricao": "Estabelecer governança e rotina de acompanhamento.", "entrega": "100% das áreas chave treinadas e POPs validados", "prazo": "01/12/2026", "responsavel": "Processos", "status": "A Iniciar", "obs": "Sankhya"}, {"marco": "Equipes Capacitadas e Procedimentos (POPs) Publicados", "item": "Fase 3 - Implantação", "descricao": "Criar POPs e procedimentos operacionais.", "entrega": "100% das áreas chave treinadas e POPs validados", "prazo": "01/12/2026", "responsavel": "Processos", "status": "Em Andamento", "obs": null}, {"marco": "Equipes Capacitadas e Procedimentos (POPs) Publicados", "item": "Fase 4 - Operação Assistida", "descricao": "Treinar as áreas envolvidas.", "entrega": "100% das áreas chave treinadas e POPs validados", "prazo": "01/12/2026", "responsavel": "Processos", "status": "A Iniciar", "obs": null}, {"marco": "Melhoria Contínua e Governança", "item": "Fase 5 - Melhoria Contínua", "descricao": "Implantar o modelo de gestão e realizar acompanhamento pós-implantação.", "entrega": "Relatório final do projeto assinado, Dashboard de KPIs operando e Go-Live concluído", "prazo": "01/12/2026", "responsavel": "Processos", "status": "A Iniciar", "obs": null}], "progress": {"Total de itens": 20, "A Iniciar": 8, "Em Andamento": 8, "Concluído": 4, "Atrasado": 0, "% Concluído": 0.2}}, "FROTAS": {"title": "FROTAS", "desc": "Estruturar a gestão corporativa de contratos — catálogo, renegociação, curva ABC e indicadores de desempenho — incluindo a gestão de viagens.", "items": [{"marco": "PESSOAS", "item": "Equipe de Frotas", "descricao": "Definir organograma da área (considerar volume e implantações)", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "GESTÃO", "item": "Reestruturação integral da gestão de frotas", "descricao": "Reestruturar integralmente a gestão de frotas da organização.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Gestão de combustíveis", "descricao": "Estruturar o processo de controle e gestão de combustíveis da frota.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "PROCESSOS", "item": "Rastreamento", "descricao": "Estruturar processo de rastreamento dos veículos da frota.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Plataforma única de frotas", "descricao": "Implantar plataforma única para gestão de toda a frota corporativa.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Telemetria", "descricao": "Implantar telemetria veicular para monitoramento em tempo real.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "SISTEMAS", "item": "Dashboards executivos", "descricao": "Implantar dashboards executivos de acompanhamento da frota.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Redução de custos operacionais", "descricao": "Redução de custos com combustível e manutenção via gestão centralizada.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}, {"marco": "RESULTADOS", "item": "Critério de sucesso", "descricao": "O projeto considera sucesso nesta frente quando a Central de Frotas estiver operacional.", "entrega": null, "prazo": null, "responsavel": null, "status": "A Iniciar", "obs": null}], "progress": {"Total de itens": 10, "A Iniciar": 10, "Em Andamento": 0, "Concluído": 0, "Atrasado": 0, "% Concluído": 0}}}};
+
+const AREA_ORDER = ["SUPPLY","FACILITIES","PATRIMONIO","ADM","CONTRATOS","FROTAS"];
+const AREA_LABELS = {
+  SUPPLY:"Compras (Supply)",
+  FACILITIES:"Facilities",
+  PATRIMONIO:"Patrimônio",
+  ADM:"Almoxarifado (ADM)",
+  CONTRATOS:"Contratos",
+  FROTAS:"Frotas"
+};
+
+function pct(v){ return Math.round((v||0)*1000)/10; }
+function fmtPct(v){ return (Math.round((v||0)*1000)/10).toLocaleString('pt-BR'); }
+
+function statusClass(s){
+  if(!s) return 'st-a-iniciar';
+  const t = s.trim().toLowerCase();
+  if(t.includes('conclu')) return 'st-concluido';
+  if(t.includes('andamento')) return 'st-em-andamento';
+  if(t.includes('atras')) return 'st-atrasado';
+  return 'st-a-iniciar';
+}
+
+// ---- Header meta ----
+document.getElementById('m-patrocinador').textContent = DATA.resumo.patrocinador || '—';
+document.getElementById('m-contratante').textContent = DATA.resumo.contratante || '—';
+document.getElementById('m-equipe').textContent = DATA.resumo.equipe_principal || '—';
+
+// ---- KPIs ----
+document.getElementById('kpi-total').textContent = DATA.resumo.total_geral_itens ?? '—';
+document.getElementById('kpi-pct').innerHTML = fmtPct(DATA.resumo.total_geral_pct) + '<span class="unit">%</span>';
+
+// ---- Justificativa / Objetivo ----
+document.getElementById('justificativa').textContent = DATA.resumo.justificativa || '—';
+document.getElementById('objetivo').textContent = DATA.resumo.objetivo_geral || '—';
+
+// ---- Gantt (cronograma) ----
+// month index map: Jul=1 ... Jan=7 (axis units)
+const MONTH_IDX = {
+  'Julho':1, 'Agosto':2, 'Setembro':3, 'Outubro':4, 'Novembro':5, 'Dezembro':6, 'Janeiro':7
+};
+function parsePeriodo(periodo){
+  // e.g. "Julho–Agosto" or "Janeiro"
+  const parts = periodo.split(/[–-]/).map(s=>s.trim());
+  const start = MONTH_IDX[parts[0]];
+  const endMonth = parts.length>1 ? parts[1] : parts[0];
+  const end = MONTH_IDX[endMonth];
+  return {start, end: end+1}; // end exclusive, +1 to include full month
+}
+
+const ganttRowsEl = document.getElementById('gantt-rows');
+DATA.resumo.cronograma.forEach(fase=>{
+  const {start,end} = parsePeriodo(fase.periodo);
+  const row = document.createElement('div');
+  row.className = 'gantt-row';
+  row.innerHTML = `
+    <div class="gantt-phase-label">${fase.fase}</div>
+    <div class="gantt-track">
+      <div class="gantt-bar" style="grid-column:${start} / ${end};">${fase.periodo}</div>
+    </div>
+  `;
+  ganttRowsEl.appendChild(row);
+});
+
+// today marker: Aug 17 2026 -> axis fraction over 7 months (Jul1..Feb1)
+const todayFraction = (1 + 17/31) / 7; // 1 full month (Jul) + partial Aug, over total 7 months
+const labelColWidthPct = 220; // px, matches grid-template-columns first col
+// position within track area (which starts after the 220px label column)
+requestAnimationFrame(()=>{
+  const gantt = document.querySelector('.gantt');
+  const totalW = gantt.clientWidth - 44; // minus padding approx
+  const labelW = 220;
+  const trackW = totalW - labelW;
+  const leftPx = labelW + 26 + trackW * todayFraction; // 26 ~ left padding offset already in gantt padding
+  const line = document.getElementById('today-line');
+  const flag = document.getElementById('today-flag');
+  line.style.left = leftPx + 'px';
+  flag.style.left = leftPx + 'px';
+});
+window.addEventListener('resize', ()=>{
+  const gantt = document.querySelector('.gantt');
+  const totalW = gantt.clientWidth - 44;
+  const labelW = window.innerWidth <= 860 ? 140 : 220;
+  const trackW = totalW - labelW;
+  const leftPx = labelW + 26 + trackW * todayFraction;
+  document.getElementById('today-line').style.left = leftPx + 'px';
+  document.getElementById('today-flag').style.left = leftPx + 'px';
+});
+
+// ---- Panorama por tema ----
+const temaGrid = document.getElementById('tema-grid');
+DATA.resumo.panorama.forEach(t=>{
+  const p = pct(t.pct_concluido);
+  const card = document.createElement('div');
+  card.className = 'tema-card';
+  card.innerHTML = `
+    <h3 class="tema-name">${t.tema}</h3>
+    <div class="tema-bar-bg"><div class="tema-bar-fill" style="width:${p}%;"></div></div>
+    <div class="tema-stats"><span>${t.total_itens} itens</span><b>${p.toLocaleString('pt-BR')}%</b></div>
+    <div class="tema-people">
+      <div><b>Liderança:</b> ${t.lideranca || '—'}</div>
+      <div><b>Resp. Projeto:</b> ${t.resp_projeto || '—'}</div>
+      <div><b>Resp. Produto:</b> ${t.resp_produto || '—'}</div>
+      <div><b>Go live:</b> ${t.go_live || 'a definir'}</div>
+    </div>
+  `;
+  temaGrid.appendChild(card);
+});
+
+// ---- Tabs / Areas ----
+const tabbar = document.getElementById('tabbar');
+const tabpanels = document.getElementById('tabpanels');
+
+AREA_ORDER.forEach((key, idx)=>{
+  const area = DATA.areas[key];
+  const prog = area.progress || {};
+
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (idx===0 ? ' active' : '');
+  btn.textContent = AREA_LABELS[key] + ' · ' + (prog['Total de itens'] ?? area.items.length);
+  btn.onclick = ()=> selectTab(key);
+  btn.dataset.key = key;
+  tabbar.appendChild(btn);
+
+  const panel = document.createElement('div');
+  panel.className = 'tab-panel' + (idx===0 ? ' active' : '');
+  panel.id = 'panel-' + key;
+
+  const hasDetail = area.items.some(it => it.entrega || it.prazo || it.responsavel);
+
+  let rows = '';
+  area.items.forEach(it=>{
+    rows += `<tr>
+      <td class="marco-cell">${it.marco || ''}</td>
+      <td>${it.item || ''}</td>
+      <td class="desc-cell">${it.descricao || ''}</td>
+      ${hasDetail ? `<td>${it.entrega || '—'}</td><td>${it.prazo ? fmtDate(it.prazo) : '—'}</td><td>${it.responsavel || '—'}</td>` : ''}
+      <td><span class="badge ${statusClass(it.status)}">${it.status || '—'}</span></td>
+    </tr>`;
+  });
+
+  panel.innerHTML = `
+    <div class="area-head">
+      <h3 class="area-title display">${AREA_LABELS[key]}</h3>
+      <p class="area-desc">${area.desc || ''}</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat-cell"><div class="n mono">${prog['Total de itens'] ?? '—'}</div><div class="l">Total</div></div>
+      <div class="stat-cell c-ainiciar"><div class="n mono">${prog['A Iniciar'] ?? '—'}</div><div class="l">A Iniciar</div></div>
+      <div class="stat-cell c-andamento"><div class="n mono">${prog['Em Andamento'] ?? '—'}</div><div class="l">Em Andamento</div></div>
+      <div class="stat-cell c-concluido"><div class="n mono">${prog['Concluído'] ?? '—'}</div><div class="l">Concluído</div></div>
+      <div class="stat-cell c-pct"><div class="n mono">${fmtPct(prog['% Concluído'])}%</div><div class="l">Avanço</div></div>
+    </div>
+    <div class="items-table-wrap">
+      <table class="items">
+        <thead><tr>
+          <th>Marco</th><th>Item / Frente</th><th>Descrição</th>
+          ${hasDetail ? '<th>Entrega associada</th><th>Prazo</th><th>Responsável</th>' : ''}
+          <th>Status</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  tabpanels.appendChild(panel);
+});
+
+function fmtDate(d){
+  return d; // already dd/mm/yyyy from export
+}
+
+function selectTab(key){
+  document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b.dataset.key===key));
+  document.querySelectorAll('.tab-panel').forEach(p=> p.classList.toggle('active', p.id==='panel-'+key));
+}
+</script>
+</body>
+</html>
